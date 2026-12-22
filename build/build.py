@@ -154,11 +154,11 @@ body.big .cr{font-size:17px}
 def cards():
     """첫 화면 카드. index.html의 표시 사이만 새로 쓴다."""
     page = PUBLIC / "index.html"
-    arrow = ('<svg class="go" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" '
-             'stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>')
+    arrow = ('<svg class="go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" '
+             'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8.5 7H17v8.5"/></svg>')
     items = "\n".join(
-        f'<a href="/{t["path"]}/"><div class="ph"><img src="{html.escape(PHOTOS[t["cover"]]["url"])}" alt="{t["alt"]}" loading="lazy"></div>'
-        f'<div class="bd"><span><b>{t["title"]}</b><small>{t["length"]}</small></span>{arrow}</div></a>' for t in TRIPS)
+        f'<a href="/{t["path"]}/"><div class="ph"><img src="{html.escape(PHOTOS[t["cover"]]["url"])}" alt="{t["alt"]}" loading="lazy">{arrow}</div>'
+        f'<div class="bd"><span><b>{t["title"]}</b><small>{t["length"]}</small></span></div></a>' for t in TRIPS)
     text, n = re.subn(r"<!--trips-->.*?<!--/trips-->", lambda _: f"<!--trips-->\n{items}\n<!--/trips-->",
                       page.read_text("utf-8"), flags=re.S)
     assert n == 1
