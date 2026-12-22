@@ -39,7 +39,8 @@ svg{display:block;flex:none}
 .dmenu button{text-align:left;padding:12px 14px;border-radius:12px;font-weight:700;display:flex;justify-content:space-between;gap:10px}
 .dmenu button span{font-weight:500;color:var(--mute)}
 .dmenu button[aria-current=true]{background:#eaf1ff;color:var(--acc)}
-.rbtns{display:flex;gap:8px}
+.rbtns{display:flex;gap:4px}
+.rb{min-width:46px}
 .rb{display:grid;justify-items:center;gap:3px;color:var(--deep)}
 .rb .c{width:48px;height:48px;border-radius:50%;background:#fff;box-shadow:var(--sh);display:grid;place-items:center}
 .rb small{font-size:11px;font-weight:800;color:var(--ink);background:rgba(255,255,255,.92);padding:1px 6px;border-radius:6px;white-space:nowrap}
@@ -65,12 +66,27 @@ body.big .rb small{font-size:13px}
 .tour .dots{display:flex;gap:5px;margin-top:12px;justify-content:center}
 .tour .dots i{width:6px;height:6px;border-radius:50%;background:#d5dde6}.tour .dots i.on{width:18px;border-radius:3px;background:var(--blue)}
 body.big .tour .tip h3{font-size:27px}body.big .tour .tip p{font-size:20px}body.big .tour .tb button{min-height:58px;font-size:19px}body.big .tour .tip small{font-size:17px}
+.pill{flex:none}body.big .pill .kk{display:none}body.big .pill{padding-left:12px;padding-right:10px;gap:6px}
+.tours{display:none;gap:14px;padding-bottom:8px}
+body.tmode .tours{display:grid}body.tmode .tl{display:none}
+.tc{border:1px solid var(--line);border-radius:20px;overflow:hidden;background:#fff}
+.tc .ph{height:150px;background:#eef2f6 center/cover no-repeat;position:relative}
+.tc .ph span{position:absolute;left:12px;top:12px;background:var(--blue);color:#fff;font-weight:800;font-size:13px;padding:4px 10px;border-radius:999px}
+.tc .bd{padding:14px 16px 16px;display:grid;gap:6px}
+.tc h3{margin:0;font-size:18px;letter-spacing:-.02em}
+.tc p{margin:0;font-size:14px;color:#3a4651;line-height:1.5}
+.tc .pr{font-weight:800;color:var(--ink)}
+.tc .tb2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+.tc .tb2 a,.tc .tb2 button{min-height:44px;border-radius:12px;font-weight:700;font-size:15px;display:flex;align-items:center;justify-content:center}
+.tc .tb2 a{border:1.5px solid var(--blue);color:var(--blue);text-decoration:none}
+.tc .tb2 button{background:var(--blue);color:#fff}
+body.big .tc h3{font-size:22px}body.big .tc p{font-size:17px}body.big .tc .tb2 a,body.big .tc .tb2 button{min-height:54px;font-size:18px}
 </style>
 <header class="top">
   <div class="dwrap">
     <button class="pill" id="dayBtn" aria-haspopup="true" aria-expanded="false">
       <svg class="pin" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2"/><path d="M2 15c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2"/></svg>
-      <span>KK <span id="dayLbl">1일차</span></span>
+      <span><span class="kk">KK </span><span id="dayLbl">1일차</span></span>
       <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
     </button>
     <div class="dmenu" id="dmenu" hidden>
@@ -84,6 +100,7 @@ body.big .tour .tip h3{font-size:27px}body.big .tour .tip p{font-size:20px}body.
   <div class="rbtns">
     <button class="rb" id="locBtn" aria-label="내 위치 보기"><span class="c"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></span><small>내 위치</small></button>
     <button class="rb" id="openAll" aria-label="전체 일정 보기"><span class="c"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8 14.5l2 2 4-4"/></svg></span><small>전체 일정</small></button>
+    <button class="rb" id="tourBtn" aria-label="이용한 투어 보기"><span class="c"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10V7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v3a2 2 0 0 0 0 4v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-3a2 2 0 0 0 0-4z"/><path d="M14 5v2M14 11v2M14 17v2"/></svg></span><small>투어</small></button>
     <button class="rb big" id="bigBtn" aria-pressed="false" aria-label="큰 글씨"><span class="c">가</span><small>큰 글씨</small></button>
   </div>
 </header>
@@ -213,12 +230,7 @@ body.open .sheet{transform:none}body.open .dim{opacity:1;pointer-events:auto}
   <div class="sh"><div class="grab"></div><div class="shr"><h2 id="shTitle">1일차 전체 일정</h2><button class="x" id="close" aria-label="닫기">✕</button></div></div>
   <div class="sb">
     <ol class="tl" id="tl"></ol>
-    <div class="tips"><h3>이번 여행 투어</h3><ul>
-      <li><a href="https://experiences.myrealtrip.com/products/3441559" target="_blank" rel="noopener">반딧불 + 무료 시티투어 + 스타패스카드</a> (2일차)</li>
-      <li><a href="https://experiences.myrealtrip.com/products/3509087" target="_blank" rel="noopener">사피섬 & 마누칸섬 호핑투어</a> (3일차)</li>
-      <li><a href="https://experiences.myrealtrip.com/products/3449182" target="_blank" rel="noopener">마리마리 컬쳐 빌리지 전통민속촌 투어</a> (4일차)</li>
-      <li><a href="https://experiences.myrealtrip.com/products/3865672" target="_blank" rel="noopener">코콜힐 인스타 투어</a> (5일차)</li>
-    </ul></div>
+    <div class="tours" id="tours"></div>
   </div>
 </section>
 
@@ -343,7 +355,7 @@ map.on('click',()=>{dm.hidden=true});
 const open=v=>document.body.classList.toggle('open',v);
 function fixMore(){requestAnimationFrame(()=>document.querySelectorAll('.pp .rv:not(.full)').forEach(r=>{const sp=r.querySelector('span'),m=r.querySelector('.more');if(m&&sp.scrollHeight<=sp.clientHeight+2)m.remove()}))}
 map.on('popupopen',fixMore);pop.on('contentupdate',fixMore);
-$('openAll').onclick=()=>open(true);$('close').onclick=()=>open(false);$('dim').onclick=()=>open(false);
+$('openAll').onclick=()=>{document.body.classList.remove('tmode');sheet();open(true)};$('close').onclick=()=>open(false);$('dim').onclick=()=>open(false);
 tl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;open(false);setTimeout(()=>go(+b.dataset.i,true),250)});
 addEventListener('keydown',e=>{if(e.key==='Escape'){open(false);dm.hidden=true}if(document.body.classList.contains('open'))return;if(e.key==='ArrowRight')go(act+1,true);if(e.key==='ArrowLeft')go(act-1,true)});
 const hashDay=()=>{const m=location.hash.match(/^#day([1-5])$/);return m?m[1]-1:0};
@@ -428,6 +440,17 @@ $('rGo').onclick=()=>{if(!rt)return;if(navOn){setNav(false);if(rLayer)map.fitBou
 
 setDay(hashDay());
 setTimeout(()=>{map.invalidateSize();draw(true);mark(false)},300);
+/* 이용한 투어 */
+const TOURS=[
+ {n:'반딧불 + 시티투어 + 스타패스카드',d:1,k:'firefly',img:'firefly',when:'13:20 픽업',where:'이마고몰 정문 코치 매장 앞',pr:'396,560원',u:'https://experiences.myrealtrip.com/products/3441559'},
+ {n:'사피섬 & 마누칸섬 호핑투어',d:2,k:'jesselton',img:'manukan',when:'08:00 출발',where:'제셀톤 포인트에서 보트 출발',pr:'360,000원',u:'https://experiences.myrealtrip.com/products/3509087'},
+ {n:'마리마리 컬쳐 빌리지 전통민속촌 투어',d:3,k:'marimari',img:'marimari',when:'08:00 출발',where:'코타키나발루 전통민속촌',pr:'271,200원',u:'https://experiences.myrealtrip.com/products/3449182'},
+ {n:'코콜힐 인스타 투어',d:4,k:'kokol',img:'kokol',when:'16:00 출발',where:'코콜힐 전망 포인트',pr:'322,888원',u:'https://experiences.myrealtrip.com/products/3865672'}];
+$('tours').innerHTML=TOURS.map((t,j)=>`<article class="tc"><div class="ph" style="background-image:url('${IMGS[t.img]||''}')"><span>${t.d+1}일차</span></div><div class="bd"><h3>${esc(t.n)}</h3><p>${esc(t.when)} · ${esc(t.where)}</p><p>결제 금액 <span class="pr">${t.pr}</span></p><div class="tb2"><a href="${t.u}" target="_blank" rel="noopener">투어 상품 보기</a><button data-t="${j}">지도에서 보기</button></div></div></article>`).join('');
+$('tours').addEventListener('click',e=>{const b=e.target.closest('button[data-t]');if(!b)return;const t=TOURS[+b.dataset.t];open(false);
+  setTimeout(()=>{if(day!==t.d)setDay(t.d);const i=D[t.d].findIndex(s=>s.k===t.k);setTimeout(()=>go(Math.max(0,i),true),350)},250)});
+$('tourBtn').onclick=()=>{document.body.classList.add('tmode');$('shTitle').textContent='이용한 투어';open(true)};
+
 /* 처음 안내 */
 const TOUR=[
  {sel:'#dayBtn',t:'날짜 바꾸기',d:'여기를 누르면 1일차부터 5일차까지\n날짜별 일정을 바꿔 볼 수 있어요.'},
