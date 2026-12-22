@@ -21,7 +21,7 @@
     },
     {
       "site": "jjbb",
-      "public": "public/mukho",
+      "public": "public-jjbb",
       "ignore": [
         "firebase.json",
         "**/.*"

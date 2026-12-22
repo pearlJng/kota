@@ -7,6 +7,7 @@ import hashlib
 import html
 import json
 import re
+import shutil
 from pathlib import Path
 from urllib.parse import quote
 
@@ -15,6 +16,7 @@ from trips import TRIPS
 
 HERE = Path(__file__).parent
 PUBLIC = HERE.parent / "public"
+JJBB = PUBLIC.parent / "public-jjbb"
 COMMONS = "https://upload.wikimedia.org/wikipedia/commons/"
 
 
@@ -163,8 +165,19 @@ def cards():
     page.write_text(text, "utf-8")
 
 
+def jjbb():
+    """public을 그대로 복사하고 이름만 JJBB로 바꾼다. (jjbb.web.app)"""
+    shutil.rmtree(JJBB, ignore_errors=True)
+    shutil.copytree(PUBLIC, JJBB)
+    for page in JJBB.rglob("*.html"):
+        text = page.read_text("utf-8").replace("https://heeddong-jiddong.web.app", "https://jjbb.web.app").replace("히똥지똥", "JJBB")
+        assert "heeddong" not in text
+        page.write_text(text, "utf-8")
+
+
 if __name__ == "__main__":
     template = (PUBLIC / "kota" / "index.html").read_text("utf-8")
     for trip in TRIPS:
         build(trip, template)
     cards()
+    jjbb()
