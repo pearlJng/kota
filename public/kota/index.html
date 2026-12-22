@@ -149,7 +149,7 @@ body.big .pp .rv .more{font-size:16px;min-height:36px}
 .ln{display:flex;gap:6px;align-items:center;font-size:14px;color:var(--mute)}
 .ln.g{font-weight:700}
 </style>
-<div class="bottom"><button class="rb" id="locBtn" aria-label="내 위치 보기"><span class="c"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></span><small>내 위치</small></button><div class="rail" id="rail"></div></div>
+<div class="bottom"><button class="rb" id="locBtn" aria-label="내 위치 보기"><span class="c"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></span><small>내 위치</small></button><button class="nav-ar p" id="prev" aria-label="이전 장소"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button><div class="rail" id="rail"></div><button class="nav-ar n" id="next" aria-label="다음 장소"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button></div>
 
 <style>
 .rbar{position:fixed;z-index:6;left:14px;right:14px;top:calc(env(safe-area-inset-top) + 12px);background:#fff;border-radius:20px;padding:12px 12px 12px 16px;box-shadow:var(--sh);display:none;gap:10px}
@@ -256,6 +256,28 @@ body.big .rinfo b{font-size:24px}body.big .rinfo span{font-size:16px}body.big .r
 body.big .toast{font-size:17px}
 </style>
 
+<style>
+.nav-ar{display:none}
+@media(min-width:900px){
+.top{padding:20px 24px 0}
+.rbtns{gap:12px}
+.pill{height:52px;font-size:17px;padding:0 20px 0 18px}
+.rb .c{width:52px;height:52px}.rb small{font-size:13px}
+.dmenu{top:60px;min-width:220px}
+.bottom{padding-bottom:28px}
+.bottom .rb{right:24px}
+.rail{gap:72px}
+.card{transition:box-shadow .2s,transform .2s}.card:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(13,40,90,.2)}
+.nav-ar{position:absolute;top:50%;transform:translateY(-50%);z-index:2;width:44px;height:44px;border-radius:50%;background:#fff;box-shadow:0 4px 16px rgba(13,40,90,.22);color:var(--deep);display:grid;place-items:center;margin-top:-10px}
+.nav-ar:hover{background:#eaf1ff}.nav-ar[disabled]{visibility:hidden}
+.nav-ar.p{left:calc(50vw - 238px)}.nav-ar.n{left:calc(50vw + 194px)}
+.sheet{left:auto;right:20px;top:20px;bottom:20px;width:440px;max-height:none;border-radius:24px;transform:translateX(calc(100% + 40px))}
+.grab{display:none}.sh{padding:20px 22px 14px}.sb{padding:8px 22px 24px}
+.rbar{left:24px;right:auto;top:20px;width:420px}
+.tour .tip{right:auto;width:400px}
+}
+</style>
+
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
 {
@@ -324,7 +346,7 @@ function draw(fit){
 const pop=L.popup({closeButton:false,autoPan:false,className:'pop',offset:[0,-14],maxWidth:320});
 function mark(open){
   marks.forEach((m,i)=>{const el=m.getElement();if(el){el.firstChild.classList.toggle('on',i===act);m.setZIndexOffset(i===act?1000:i)}});
-  [...rail.children].forEach((c,i)=>c.classList.toggle('on',i===act));
+  [...rail.children].forEach((c,i)=>c.classList.toggle('on',i===act));$('prev').disabled=act<=0;$('next').disabled=act>=rail.children.length-1;
   const s=D[day][act];if(open&&s&&!document.body.classList.contains('route'))pop.setLatLng([s.la,s.lo]).setContent(popHtml(s,act)).openOn(map);
 }
 function fly(){const s=D[day][act];if(!s)return;const z=Math.max(map.getZoom(),16);
@@ -349,6 +371,7 @@ rail.addEventListener('scroll',()=>{clearTimeout(t);t=setTimeout(()=>{if(Date.no
   [...rail.children].forEach((c,i)=>{const d=Math.abs(c.offsetLeft+c.offsetWidth/2-mid);if(d<bd){bd=d;best=i}});
   if(best!==act)go(best,false)},120)},{passive:true});
 rail.addEventListener('click',e=>{const c=e.target.closest('.card');if(c)go(+c.dataset.i,true)});
+$('prev').onclick=()=>go(act-1,true);$('next').onclick=()=>go(act+1,true);
 document.addEventListener('click',e=>{const g=e.target.closest('.pp .go');if(g){routeTo(+g.dataset.i)}
   const mo=e.target.closest('.pp .more');if(mo){const f=!mo.closest('.rv').classList.contains('full');pop.setContent(popHtml(D[day][act],act,f))}});
 const dm=$('dmenu');
@@ -472,7 +495,7 @@ function tourShow(){const st=TOUR[tI];if(st.pre)st.pre();
   $('tNext').textContent=tI===TOUR.length-1?'시작하기':'다음';$('tSkip').hidden=tI===TOUR.length-1;
   $('tSkip').parentNode.style.gridTemplateColumns=tI===TOUR.length-1?'1fr':'';
 
-  const tip=$('tTip'),th=tip.offsetHeight,below=innerHeight-r.bottom-pd-16>=th+20;
+  const tip=$('tTip');tip.style.left=innerWidth>=900?Math.max(24,Math.min(innerWidth-424,(r.left+r.right)/2-200))+'px':'';const th=tip.offsetHeight,below=innerHeight-r.bottom-pd-16>=th+20;
   tip.style.top=Math.max(12,Math.min(innerHeight-th-12,below?r.bottom+pd+16:r.top>innerHeight-r.bottom?r.top-pd-16-th:innerHeight))+'px'},st.pre?650:50)}
 function tourNext(){tI++;if(tI>=TOUR.length)tourEnd();else tourShow()}
 function tourEnd(){$('tour').hidden=true;document.body.classList.remove('touring');dmShow(false);map.closePopup();sv('kk-tour2',true)}
