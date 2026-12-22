@@ -86,7 +86,7 @@ body.big .tour .tip h3{font-size:27px}body.big .tour .tip p{font-size:20px}body.
 </header>
 
 <style>
-.mk{width:32px;height:32px;border-radius:50%;background:#aeb8c3;color:#fff;font-weight:800;font-size:14px;display:grid;place-items:center;border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.15);transition:transform .2s,background .2s}
+.mk{width:32px;height:32px;border-radius:50%;background:#7f8c9b;color:#fff;font-weight:800;font-size:14px;display:grid;place-items:center;border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.15);transition:transform .2s,background .2s}
 .mk.on{background:var(--blue);transform:scale(1.35);box-shadow:0 4px 14px rgba(30,107,255,.45);position:relative;z-index:5}
 body.route .mk.keep{background:var(--blue)}
 .me{width:18px;height:18px;border-radius:50%;background:var(--blue);border:3px solid #fff;animation:pulse 2s infinite}
@@ -162,7 +162,10 @@ body.big .rpt{grid-template-columns:12px 42px 1fr}
 .rpin::after{content:"";position:absolute;left:50%;bottom:-5px;width:10px;height:10px;background:inherit;transform:translateX(-50%) rotate(45deg)}
 .rpin.s{background:#16a34a}.rpin.e{background:var(--deep)}
 body.big .rpin{font-size:16px;padding:7px 13px}
-body.route .trip-line{display:none}
+.leg-f{display:none}.leg-f.on{display:inline;stroke-dasharray:1 15;animation:leg .8s linear infinite}
+@keyframes leg{to{stroke-dashoffset:-16}}
+.trip-line .leg-a{display:block;color:#1e6bff;scale:1.25}.trip-line.on .leg-a{color:#0d4bd1;scale:1.5}
+body.route .trip-line{display:none!important}
 body.route .mk:not(.keep){opacity:.35}
 .toast{position:fixed;z-index:30;left:50%;bottom:calc(env(safe-area-inset-bottom) + 140px);transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:14px;padding:10px 16px;font-size:14px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw;text-align:center}
 .toast.on{opacity:1}
@@ -300,7 +303,7 @@ const ld=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){retu
 const sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let big=ld('mukho-big',false),day=0,act=0,layer=null,marks=[],lock=0;
+let big=ld('mukho-big',false),day=0,act=0,layer=null,marks=[],legs=[],lock=0;
 if(big)document.body.classList.add('big');
 const rail=$('rail'),tl=$('tl');
 const STAR=n=>'★'.repeat(n)+'☆'.repeat(5-n);
@@ -345,10 +348,27 @@ function popHtml(s,i,full){const g=grpOf(s),rv=revs(s)[0];
   return `<div class="pp"><b>${esc(s.n)}</b><div class="meta"><span>${CLOCK}${esc(s.t)}</span><span style="color:${GCOL[g]};font-weight:700">${icon(g)}${g}</span></div>
   ${s.note?`<p>${esc(s.note)}</p>`:''}${rv?`<div class="rv${full?' full':''}"><span><i>${STAR(rv.r)}</i>${esc(rv.txt||'')}</span>${rv.txt?`<button class="more">${full?'접기':'전체 보기'}</button>`:''}</div>`:''}
   <div class="pb"><a href="${nav(s)}" target="_blank" rel="noopener"><span class="nv">N</span>네이버 지도</a><button class="go" data-i="${i}">길찾기</button></div></div>`}
+/* 이동 동선: 지금 장소에서 다음 장소로 가는 길을 가장 진하게 */
+function legMark(){const last=act>=D[day].length-1,k=last?act:act+1;
+  legs.forEach(g=>{const on=g.i===k;g.base.setStyle({weight:on?12:9});g.line.setStyle({weight:on?7:5,color:on?'#0d4bd1':'#4b86f5'});
+    const f=g.flow.getElement(),r=g.arr.getElement();if(f)f.classList.toggle('on',on);if(r)r.classList.toggle('on',on);
+    if(on){g.base.bringToFront();g.line.bringToFront();g.flow.bringToFront()}})}
+function legArrows(){const z=2**(map.getZoom()-18);legs.forEach(g=>{const e=g.arr.getElement();if(e)e.style.display=g.a.distanceTo(g.b)*z<70?'none':''})}
+map.on('zoomend',legArrows);
 function draw(fit){
   const S=D[day];if(layer)layer.remove();layer=L.layerGroup().addTo(map);
-  for(let i=1;i<S.length;i++){const tx=S[i].m==='taxi';
-    L.polyline([[S[i-1].la,S[i-1].lo],[S[i].la,S[i].lo]],{color:tx?'#7f8d9b':'#97a4b1',weight:3,opacity:.7,dashArray:tx?'2 8':null,lineCap:'round',className:'trip-line'}).addTo(layer)}
+  legs=[];
+  for(let i=1;i<S.length;i++){const a=map.project([S[i-1].la,S[i-1].lo],18),b=map.project([S[i].la,S[i].lo],18),v=b.subtract(a);
+    if(Math.hypot(v.x,v.y)<8)continue;
+    /* 오가는 길이 겹치지 않게 살짝 휘어서 그리기 */
+    const c=a.add(b).divideBy(2).add([-v.y*.16,v.x*.16]),pts=[];
+    for(let k=0;k<=24;k++){const t=k/24,u=1-t;pts.push(map.unproject(a.multiplyBy(u*u).add(c.multiplyBy(2*u*t)).add(b.multiplyBy(t*t)),18))}
+    const ln=(w,col,cls)=>L.polyline(pts,{color:col,weight:w,opacity:1,lineCap:'round',interactive:false,smoothFactor:.5,className:'trip-line '+cls}).addTo(layer);
+    const base=ln(9,'#fff','leg-b'),line=ln(5,'#4b86f5','leg-l'),flow=ln(3,'#fff','leg-f');
+    const ang=Math.atan2(v.y,v.x)*180/Math.PI;
+    const arr=L.marker(pts[12],{interactive:false,keyboard:false,zIndexOffset:-500,icon:L.divIcon({className:'trip-line',iconSize:[26,26],iconAnchor:[13,13],html:`<svg class="leg-a" viewBox="0 0 26 26" width="26" height="26" style="transform:rotate(${ang}deg)"><path d="M8 5l12 8-12 8 3-8z" fill="currentColor" stroke="#fff" stroke-width="2.5" stroke-linejoin="round" paint-order="stroke"/></svg>`})}).addTo(layer);
+    legs.push({i,base,line,flow,arr,a,b})}
+  legArrows();
   const z=big?40:32;
   marks=S.map((s,i)=>{const m=L.marker([s.la,s.lo],{icon:L.divIcon({className:'',html:`<div class="mk">${i+1}</div>`,iconSize:[z,z],iconAnchor:[z/2,z/2]}),zIndexOffset:i}).addTo(layer);
     m.on('click',()=>go(i,true));return m});
@@ -356,6 +376,7 @@ function draw(fit){
 }
 const pop=L.popup({closeButton:false,autoPan:false,className:'pop',offset:[0,-14],maxWidth:320});
 function mark(open){
+  legMark();
   marks.forEach((m,i)=>{const el=m.getElement();if(el){el.firstChild.classList.toggle('on',i===act);m.setZIndexOffset(i===act?1000:i)}});
   [...rail.children].forEach((c,i)=>c.classList.toggle('on',i===act));$('prev').disabled=act<=0;$('next').disabled=act>=rail.children.length-1;
   const s=D[day][act];if(open&&s&&!document.body.classList.contains('route'))pop.setLatLng([s.la,s.lo]).setContent(popHtml(s,act)).openOn(map);
