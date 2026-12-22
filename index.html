@@ -39,14 +39,17 @@ svg{display:block;flex:none}
 .dmenu button{text-align:left;padding:12px 14px;border-radius:12px;font-weight:700;display:flex;justify-content:space-between;gap:10px}
 .dmenu button span{font-weight:500;color:var(--mute)}
 .dmenu button[aria-current=true]{background:#eaf1ff;color:var(--acc)}
-.rbtns{display:flex;gap:4px}
+.rbtns{display:flex;gap:8px}
+.bottom .rb{position:absolute;right:14px;bottom:calc(100% + 10px)}body.route .bottom .rb{display:none}
+.dmenu .bigsw{align-items:center;margin-top:6px;border-top:1px solid var(--line);border-radius:0 0 12px 12px}
+.bigsw i{width:44px;height:26px;border-radius:999px;background:#cfd7df;position:relative;transition:background .2s}
+.bigsw i::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .2s}
+.bigsw[aria-checked=true] i{background:var(--blue)}.bigsw[aria-checked=true] i::after{transform:translateX(18px)}
 .rb{min-width:46px}
 .rb{display:grid;justify-items:center;gap:3px;color:var(--deep)}
 .rb .c{width:48px;height:48px;border-radius:50%;background:#fff;box-shadow:var(--sh);display:grid;place-items:center}
 .rb small{font-size:11px;font-weight:800;color:var(--ink);background:rgba(255,255,255,.92);padding:1px 6px;border-radius:6px;white-space:nowrap}
 .rb.on .c{background:var(--blue);color:#fff}
-.rb.big .c{font-weight:800;font-size:17px}
-.rb.big[aria-pressed=true] .c{background:var(--acc);color:#fff}
 body.big .rb small{font-size:13px}
 .tour{position:fixed;inset:0;z-index:50}
 .tour[hidden]{display:none}
@@ -66,7 +69,8 @@ body.big .rb small{font-size:13px}
 .tour .dots{display:flex;gap:5px;margin-top:12px;justify-content:center}
 .tour .dots i{width:6px;height:6px;border-radius:50%;background:#d5dde6}.tour .dots i.on{width:18px;border-radius:3px;background:var(--blue)}
 body.big .tour .tip h3{font-size:27px}body.big .tour .tip p{font-size:20px}body.big .tour .tb button{min-height:58px;font-size:19px}body.big .tour .tip small{font-size:17px}
-.pill{flex:none}body.big .pill .kk{display:none}body.big .pill{padding-left:12px;padding-right:10px;gap:6px}
+.pill{flex:none}
+@media(max-height:720px){body.big.touring .dmenu button{padding-block:5px}}
 .tours{display:none;gap:14px;padding-bottom:8px}
 body.tmode .tours{display:grid}body.tmode .tl{display:none}
 .tc{border:1px solid var(--line);border-radius:20px;overflow:hidden;background:#fff}
@@ -95,13 +99,12 @@ body.big .tc h3{font-size:22px}body.big .tc p{font-size:17px}body.big .tc .tb2 a
       <button data-d="2">3일차</button>
       <button data-d="3">4일차</button>
       <button data-d="4">5일차</button>
+      <button class="bigsw" id="bigBtn" role="switch" aria-checked="false">큰 글씨<i></i></button>
     </div>
   </div>
   <div class="rbtns">
-    <button class="rb" id="locBtn" aria-label="내 위치 보기"><span class="c"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></span><small>내 위치</small></button>
     <button class="rb" id="openAll" aria-label="전체 일정 보기"><span class="c"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8 14.5l2 2 4-4"/></svg></span><small>전체 일정</small></button>
     <button class="rb" id="tourBtn" aria-label="이용한 투어 보기"><span class="c"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10V7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v3a2 2 0 0 0 0 4v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-3a2 2 0 0 0 0-4z"/><path d="M14 5v2M14 11v2M14 17v2"/></svg></span><small>투어</small></button>
-    <button class="rb big" id="bigBtn" aria-pressed="false" aria-label="큰 글씨"><span class="c">가</span><small>큰 글씨</small></button>
   </div>
 </header>
 
@@ -146,7 +149,7 @@ body.big .pp .rv .more{font-size:16px;min-height:36px}
 .ln{display:flex;gap:6px;align-items:center;font-size:14px;color:var(--mute)}
 .ln.g{font-weight:700}
 </style>
-<div class="bottom"><div class="rail" id="rail"></div></div>
+<div class="bottom"><button class="rb" id="locBtn" aria-label="내 위치 보기"><span class="c"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></span><small>내 위치</small></button><div class="rail" id="rail"></div></div>
 
 <style>
 .rbar{position:fixed;z-index:6;left:14px;right:14px;top:calc(env(safe-area-inset-top) + 12px);background:#fff;border-radius:20px;padding:12px 12px 12px 16px;box-shadow:var(--sh);display:none;gap:10px}
@@ -236,7 +239,7 @@ body.open .sheet{transform:none}body.open .dim{opacity:1;pointer-events:auto}
 
 <style>
 body.big .pill{height:56px;font-size:19px}body.big .pill small{font-size:16px}
-body.big .rb{width:56px;height:56px}body.big .rb.big{font-size:20px}
+body.big .rb .c{width:56px;height:56px}
 body.big .dmenu button{font-size:19px;padding:14px 16px}
 body.big .card{padding:12px}body.big .th{width:96px;height:96px}
 body.big .cb h2{font-size:22px;white-space:normal}
@@ -330,7 +333,7 @@ function fly(){const s=D[day][act];if(!s)return;const z=Math.max(map.getZoom(),1
 function go(i,scroll){act=Math.max(0,Math.min(D[day].length-1,i));mark(true);fly();
   if(scroll&&rail.children[act]){lock=Date.now();const c=rail.children[act];rail.scrollTo({left:c.offsetLeft-(rail.clientWidth-c.offsetWidth)/2,behavior:'smooth'})}}
 function setDay(d){if(rt)routeOff();day=d;act=0;$('dayLbl').textContent=(d+1)+'일차';
-  document.querySelectorAll('.dmenu button').forEach(b=>b.setAttribute('aria-current',+b.dataset.d===d));
+  document.querySelectorAll('.dmenu [data-d]').forEach(b=>b.setAttribute('aria-current',+b.dataset.d===d));
   if(location.hash!=='#day'+(d+1))history.replaceState(null,'','#day'+(d+1));
   map.closePopup();cards();sheet();draw(true);rail.scrollLeft=0;mark(false)}
 function refresh(){const a=act,x=rail.scrollLeft;cards();sheet();draw(false);rail.scrollLeft=x;act=a;mark(map.hasLayer(pop))}
@@ -350,7 +353,7 @@ document.addEventListener('click',e=>{const g=e.target.closest('.pp .go');if(g){
   const mo=e.target.closest('.pp .more');if(mo){const f=!mo.closest('.rv').classList.contains('full');pop.setContent(popHtml(D[day][act],act,f))}});
 const dm=$('dmenu');
 $('dayBtn').onclick=()=>{const o=dm.hidden;dm.hidden=!o;$('dayBtn').setAttribute('aria-expanded',o)};
-dm.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;dm.hidden=true;$('dayBtn').setAttribute('aria-expanded',false);if(+b.dataset.d!==day)setDay(+b.dataset.d)});
+dm.addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b)return;dm.hidden=true;$('dayBtn').setAttribute('aria-expanded',false);if(+b.dataset.d!==day)setDay(+b.dataset.d)});
 map.on('click',()=>{dm.hidden=true});
 const open=v=>document.body.classList.toggle('open',v);
 function fixMore(){requestAnimationFrame(()=>document.querySelectorAll('.pp .rv:not(.full)').forEach(r=>{const sp=r.querySelector('span'),m=r.querySelector('.more');if(m&&sp.scrollHeight<=sp.clientHeight+2)m.remove()}))}
@@ -362,8 +365,8 @@ const hashDay=()=>{const m=location.hash.match(/^#day([1-5])$/);return m?m[1]-1:
 addEventListener('hashchange',()=>{const d=hashDay();if(d!==day)setDay(d)});
 
 /* 큰 글씨 */
-function setBig(v){big=v;document.body.classList.toggle('big',v);$('bigBtn').setAttribute('aria-pressed',v);$('bigBtn').setAttribute('aria-label',v?'기본 글씨':'큰 글씨');sv('kk-big',v);draw(false);mark(map.hasLayer(pop));setTimeout(fly,60)}
-$('bigBtn').onclick=()=>setBig(!big);$('bigBtn').setAttribute('aria-pressed',big);
+function setBig(v){big=v;document.body.classList.toggle('big',v);$('bigBtn').setAttribute('aria-checked',v);sv('kk-big',v);draw(false);mark(map.hasLayer(pop));setTimeout(fly,60)}
+$('bigBtn').onclick=()=>setBig(!big);$('bigBtn').setAttribute('aria-checked',big);
 
 /* 내 위치 + 길찾기 */
 const toastEl=$('toast');let tT;function toast(x){toastEl.textContent=x;toastEl.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>toastEl.classList.remove('on'),2800)}
@@ -452,28 +455,31 @@ $('tours').addEventListener('click',e=>{const b=e.target.closest('button[data-t]
 $('tourBtn').onclick=()=>{document.body.classList.add('tmode');$('shTitle').textContent='이용한 투어';open(true)};
 
 /* 처음 안내 */
+const dmShow=v=>{dm.hidden=!v;$('dayBtn').setAttribute('aria-expanded',v)};
 const TOUR=[
- {sel:'#dayBtn',t:'날짜 바꾸기',d:'여기를 누르면 1일차부터 5일차까지\n날짜별 일정을 바꿔 볼 수 있어요.'},
- {sel:'.card.on',t:'장소 카드',d:'옆으로 넘기면 지도가 그 장소로 이동해요.\n카드를 누르면 설명과 후기가 떠요.'},
- {sel:'.pp .go',t:'길찾기',d:'내 위치나 이전 장소에서 가는 길을\n지도에 바로 그려줘요.\n내 위치에서 출발하면 따라가며 안내해요.',pre:()=>{if(!map.hasLayer(pop))go(act,true)}},
- {sel:'.rbtns',t:'오른쪽 위 버튼',d:'내 위치 보기, 전체 일정 한눈에 보기,\n글씨 크게 보기를 할 수 있어요.',pre:()=>map.closePopup()}];
+ {sel:'#dayBtn,#dmenu',t:'날짜와 글씨 크기',d:'날짜를 고르면 그날 일정으로 바뀌어요.\n맨 아래 스위치를 켜면 글씨가 커져요.',pre:()=>dmShow(true)},
+ {sel:'.card.on',t:'장소 카드',d:'옆으로 넘기면 지도가 그 장소로 이동해요.\n카드를 누르면 설명이 떠요.',pre:()=>dmShow(false)},
+ {sel:'.pp .go',t:'길찾기',d:'내 위치나 이전 장소에서\n가는 길을 지도에 그려줘요.',pre:()=>{if(!map.hasLayer(pop))go(act,true)}},
+ {sel:'.rbtns',t:'전체 일정과 투어',d:'그날 일정을 한눈에 보거나\n이용한 투어만 모아 볼 수 있어요.',pre:()=>map.closePopup()},
+ {sel:'#locBtn',t:'내 위치',d:'누르면 지금 내가 있는 곳을\n지도에서 바로 보여줘요.'}];
 let tI=0;
 function tourShow(){const st=TOUR[tI];if(st.pre)st.pre();
- setTimeout(()=>{const el=document.querySelector(st.sel);if(!el){tourNext();return}
-  const r=el.getBoundingClientRect(),pd=6,h=$('tHole');
+ setTimeout(()=>{const els=[...document.querySelectorAll(st.sel)];if(!els.length){tourNext();return}
+  const rs=els.map(e=>e.getBoundingClientRect()),r={left:Math.min(...rs.map(x=>x.left)),top:Math.min(...rs.map(x=>x.top)),right:Math.max(...rs.map(x=>x.right)),bottom:Math.max(...rs.map(x=>x.bottom))},pd=6,h=$('tHole');
+  r.width=r.right-r.left;r.height=r.bottom-r.top;
   Object.assign(h.style,{left:r.left-pd+'px',top:r.top-pd+'px',width:r.width+pd*2+'px',height:r.height+pd*2+'px'});
   $('tStep').textContent=(tI+1)+' / '+TOUR.length;$('tTitle').textContent=st.t;$('tDesc').textContent=st.d;
   $('tNext').textContent=tI===TOUR.length-1?'시작하기':'다음';$('tSkip').hidden=tI===TOUR.length-1;
   $('tSkip').parentNode.style.gridTemplateColumns=tI===TOUR.length-1?'1fr':'';
 
   const tip=$('tTip'),th=tip.offsetHeight,below=innerHeight-r.bottom-pd-16>=th+20;
-  tip.style.top=(below?r.bottom+pd+16:r.top-pd-16-th)+'px'},st.pre?650:50)}
+  tip.style.top=Math.max(12,Math.min(innerHeight-th-12,below?r.bottom+pd+16:r.top>innerHeight-r.bottom?r.top-pd-16-th:innerHeight))+'px'},st.pre?650:50)}
 function tourNext(){tI++;if(tI>=TOUR.length)tourEnd();else tourShow()}
-function tourEnd(){$('tour').hidden=true;map.closePopup();sv('kk-tour',true)}
-function tourStart(){tI=0;$('tour').hidden=false;tourShow()}
+function tourEnd(){$('tour').hidden=true;document.body.classList.remove('touring');dmShow(false);map.closePopup();sv('kk-tour2',true)}
+function tourStart(){tI=0;$('tour').hidden=false;document.body.classList.add('touring');tourShow()}
 $('tNext').onclick=e=>{e.stopPropagation();tourNext()};$('tSkip').onclick=e=>{e.stopPropagation();tourEnd()};
 $('tour').addEventListener('click',e=>{if(!e.target.closest('.tip'))tourNext()});
-if(!ld('kk-tour',false)||location.search.includes('tour'))setTimeout(tourStart,1200);
+if(!ld('kk-tour2',false)||location.search.includes('tour'))setTimeout(tourStart,1200);
 load();
 }
 </script>
